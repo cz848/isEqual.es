@@ -27,13 +27,14 @@ export default function isEqual(a, b) {
 
   switch (type) {
     case 'array':
-      return a.length === b.length && a.every((value, i) => isEqual(value, b[i]));
     case 'arraybuffer':
     case 'sharedarraybuffer': {
-      // ArrayBuffer/SharedArrayBuffer have no length or every, compare their bytes through an Uint8Array view
-      const x = new Uint8Array(a);
-      const y = new Uint8Array(b);
-      return x.length === y.length && x.every((byte, i) => byte === y[i]);
+      // ArrayBuffers have no length or every, view their bytes as an Uint8Array
+      const x = type === 'array' ? a : new Uint8Array(a);
+      const y = type === 'array' ? b : new Uint8Array(b);
+      const eq = type === 'array' ? isEqual : Object.is;
+      for (let i = 0; i < x.length; i++) if (!eq(x[i], y[i])) return false;
+      return x.length === y.length;
     }
     case 'set':
     case 'map':

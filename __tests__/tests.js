@@ -275,6 +275,12 @@ export default [
         value2: [0, 1],
         equal: false,
       },
+      {
+        description: 'sparse array and dense array are not equal',
+        value1: Object.assign([], { 1: 1 }),
+        value2: [0, 1],
+        equal: false,
+      },
     ],
   },
   {
