@@ -1,5 +1,12 @@
 function func1() {}
 function func2() {}
+const asyncFunc = async () => 1;
+const gen1 = function* () { yield 1; };
+const gen2 = function* () { yield 1; };
+const asyncGen1 = async function* () { yield 1; };
+const asyncGen2 = async function* () { yield 1; };
+
+const nullProto = obj => Object.assign(Object.create(null), obj);
 
 export default [
   {
@@ -227,6 +234,78 @@ export default [
         value2: { toString: () => 'Hi!' },
         equal: false,
       },
+      {
+        description: 'null-prototype objects with the same keys are equal',
+        value1: nullProto({ a: 1 }),
+        value2: nullProto({ a: 1 }),
+        equal: true,
+      },
+      {
+        description: 'empty null-prototype objects are equal',
+        value1: Object.create(null),
+        value2: Object.create(null),
+        equal: true,
+      },
+      {
+        description: 'null-prototype objects with different keys are not equal',
+        value1: nullProto({ a: 1 }),
+        value2: nullProto({ b: 1 }),
+        equal: false,
+      },
+      {
+        description: 'null-prototype object and plain object are not equal',
+        value1: nullProto({ a: 1 }),
+        value2: { a: 1 },
+        equal: false,
+      },
+      {
+        description: 'null-prototype object with own valueOf and empty null-prototype object are not equal',
+        value1: nullProto({ valueOf() { return 1; } }),
+        value2: Object.create(null),
+        equal: false,
+      },
+      {
+        description: 'null-prototype object with own toString and empty null-prototype object are not equal',
+        value1: nullProto({ toString() { return 'x'; } }),
+        value2: Object.create(null),
+        equal: false,
+      },
+      {
+        description: 'objects with non-function valueOf are compared by keys',
+        value1: { valueOf: 1 },
+        value2: { valueOf: 2 },
+        equal: false,
+      },
+      {
+        description: 'objects with undefined valueOf are compared by keys',
+        value1: { valueOf: undefined },
+        value2: { valueOf: undefined },
+        equal: true,
+      },
+      {
+        description: 'boxed NaN numbers are equal',
+        value1: Object(NaN),
+        value2: Object(NaN),
+        equal: true,
+      },
+      {
+        description: 'boxed 0 and -0 numbers are not equal',
+        value1: Object(0),
+        value2: Object(-0),
+        equal: false,
+      },
+      {
+        description: 'objects with valueOf returning NaN are equal',
+        value1: { valueOf: () => NaN },
+        value2: { valueOf: () => NaN },
+        equal: true,
+      },
+      {
+        description: 'objects with valueOf returning 0 and -0 are not equal',
+        value1: { valueOf: () => 0 },
+        value2: { valueOf: () => -0 },
+        equal: false,
+      },
     ],
   },
 
@@ -310,6 +389,12 @@ export default [
         value2: {},
         equal: false,
       },
+      {
+        description: 'two invalid dates are equal',
+        value1: new Date(NaN),
+        value2: new Date(NaN),
+        equal: true,
+      },
     ],
   },
   {
@@ -360,6 +445,36 @@ export default [
         description: 'different functions are not equal',
         value1: func1,
         value2: func2,
+        equal: false,
+      },
+      {
+        description: 'distinct functions with the same source are not equal',
+        value1: () => 1,
+        value2: () => 1,
+        equal: false,
+      },
+      {
+        description: 'same async function is equal',
+        value1: asyncFunc,
+        value2: asyncFunc,
+        equal: true,
+      },
+      {
+        description: 'distinct async functions with the same source are not equal',
+        value1: async () => 1,
+        value2: async () => 1,
+        equal: false,
+      },
+      {
+        description: 'distinct generator functions with the same source are not equal',
+        value1: gen1,
+        value2: gen2,
+        equal: false,
+      },
+      {
+        description: 'distinct async generator functions with the same source are not equal',
+        value1: asyncGen1,
+        value2: asyncGen2,
         equal: false,
       },
     ],

@@ -467,4 +467,46 @@ export default [
       },
     ],
   },
+
+  {
+    description: 'DataViews',
+    tests: [
+      {
+        description: 'two empty DataViews are equal',
+        value1: new DataView(new ArrayBuffer(0)),
+        value2: new DataView(new ArrayBuffer(0)),
+        equal: true,
+      },
+      {
+        description: 'equal DataViews',
+        value1: new DataView(new Uint8Array([1, 2, 3]).buffer),
+        value2: new DataView(new Uint8Array([1, 2, 3]).buffer),
+        equal: true,
+      },
+      {
+        description: 'not equal DataViews (different byte)',
+        value1: new DataView(new Uint8Array([1, 2, 3]).buffer),
+        value2: new DataView(new Uint8Array([1, 2, 4]).buffer),
+        equal: false,
+      },
+      {
+        description: 'not equal DataViews (different length)',
+        value1: new DataView(new Uint8Array([1, 2, 3]).buffer),
+        value2: new DataView(new Uint8Array([1, 2]).buffer),
+        equal: false,
+      },
+      {
+        description: 'equal DataViews with different offsets',
+        value1: new DataView(new Uint8Array([0, 1, 2, 3]).buffer, 1, 2),
+        value2: new DataView(new Uint8Array([1, 2]).buffer, 0, 2),
+        equal: true,
+      },
+      {
+        description: 'DataView and ArrayBuffer are not equal',
+        value1: new DataView(new Uint8Array([0, 0]).buffer),
+        value2: new Uint8Array([0, 0]).buffer,
+        equal: false,
+      },
+    ],
+  },
 ];

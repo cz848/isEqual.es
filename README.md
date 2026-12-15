@@ -2,7 +2,7 @@
 
 Super lightweight, super short, zero dependency, unfathomably deep comparison function — includes ES6 new types.
 
-**Supports:** Array · ArrayBuffer · SharedArrayBuffer · Object · Boolean · Number · String · Date · RegExp · Error · Function · Map · Set · Symbol · Class · BigInt · Typed array
+**Supports:** Array · ArrayBuffer · SharedArrayBuffer · DataView · Object · Boolean · Number · String · Date · RegExp · Error · Function · Map · Set · Symbol · Class · BigInt · Typed array
 
 Objects are compared by their own, not inherited, enumerable properties.
 
@@ -51,8 +51,10 @@ isEqual(new SharedArrayBuffer(2), new SharedArrayBuffer(2)); // true
 - **Constructors must match**: `{}` and `[]` are not equal; a real `Map` is never equal to an object exposing `Map`-like methods.
 - **`Map`/`Set` are order-independent but class-sensitive**: insertion order is ignored; a `Map` never equals a subclass instance (`MyMap`) with identical entries. `Map` keys and `Set` members are matched by reference, while `Map` values are deep-compared.
 - **Recursive**: collection entries may themselves be objects, arrays, or other `Map`/`Set` instances.
-- **Custom `valueOf`/`toString`**: `Date`, `RegExp`, `Error`, and objects overriding these methods are compared by their result.
+- **Custom `valueOf`/`toString`**: `Date`, `RegExp`, `Error`, and objects overriding these methods are compared by their result. Objects without a prototype (`Object.create(null)`) are compared by their own enumerable keys.
 - **`undefined` keys are significant**: `{}` and `{ foo: undefined }` are not equal.
+- **Functions are compared by reference**: distinct functions with identical source (including bound functions and async/generator functions) are never equal.
+- **`DataView` is compared byte-wise within its window**: only bytes covered by `byteOffset`/`byteLength` are compared, so views into larger buffers are equal when their visible bytes match.
 
 ## Implementation
 
@@ -61,8 +63,10 @@ isEqual(new SharedArrayBuffer(2), new SharedArrayBuffer(2)); // true
 3. Resolve type via `Object.prototype.toString`:
    - `Array` — length and element-wise recursion.
    - `ArrayBuffer` / `SharedArrayBuffer` — byte-wise comparison through a `Uint8Array` view.
+   - `DataView` — byte-wise comparison of the view window (`byteOffset` + `byteLength`).
+   - `Function` (including async/generator functions) — reference equality.
    - `Map` / `Set` — size and entry-wise recursion.
-   - Otherwise — use overridden `valueOf`/`toString` if present, else compare own enumerable keys recursively.
+   - Otherwise — use overridden `valueOf`/`toString` if present on both values, else compare own enumerable keys recursively.
 
 ## Develop
 
