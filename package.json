@@ -1,6 +1,6 @@
 {
   "name": "isequal.es",
-  "version": "0.3.1",
+  "version": "0.5.0",
   "description": "check if two parameters are equal, support es6+.",
   "main": "index.min.js",
   "scripts": {
